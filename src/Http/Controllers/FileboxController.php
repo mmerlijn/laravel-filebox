@@ -45,6 +45,7 @@ class FileboxController
             'createDirectory' => route('filebox.create-directory'),
             'upload' => route('filebox.upload'),
         ];
+        $listing['maxUploadSize'] = $this->maximumUploadSize();
 
         if (config('filebox.response_mode', 'inertia') === 'json') {
             return response()->json($listing);
@@ -153,6 +154,50 @@ class FileboxController
     private function browseUrl(string $path): string
     {
         return $path === '' ? route('filebox.index') : route('filebox.browse', ['path' => $path]);
+    }
+
+    private function maximumUploadSize(): string
+    {
+        $limits = array_filter([
+            $this->iniSizeInBytes(ini_get('upload_max_filesize')),
+            $this->iniSizeInBytes(ini_get('post_max_size')),
+        ], fn (?int $bytes) => $bytes !== null);
+
+        if ($limits === []) {
+            return 'geen limiet ingesteld';
+        }
+
+        $bytes = min($limits);
+
+        foreach (['GB' => 1024 ** 3, 'MB' => 1024 ** 2, 'KB' => 1024] as $unit => $factor) {
+            if ($bytes >= $factor) {
+                $size = $bytes / $factor;
+                $precision = $size === floor($size) ? 0 : 1;
+
+                return number_format($size, $precision, ',', '.').' '.$unit;
+            }
+        }
+
+        return $bytes.' bytes';
+    }
+
+    private function iniSizeInBytes(string|false $value): ?int
+    {
+        $value = trim((string) $value);
+        $size = (float) $value;
+
+        if ($value === '' || $size <= 0) {
+            return null;
+        }
+
+        $multiplier = match (strtolower(substr($value, -1))) {
+            'k' => 1024,
+            'm' => 1024 ** 2,
+            'g' => 1024 ** 3,
+            default => 1,
+        };
+
+        return (int) ($size * $multiplier);
     }
 
     private function complete(string $message, array $data = [], int $status = 200)

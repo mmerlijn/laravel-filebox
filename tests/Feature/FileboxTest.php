@@ -17,6 +17,13 @@ it('blocks requests when the access gate denies them', function () {
     $this->getJson(route('filebox.index'))->assertForbidden();
 });
 
+it('provides a human-readable upload size limit', function () {
+    $response = $this->getJson(route('filebox.index'))->assertOk();
+
+    expect($response->json('maxUploadSize'))
+        ->toMatch('/^(?:\d+(?:,\d)? (?:GB|MB|KB)|\d+ bytes|geen limiet ingesteld)$/');
+});
+
 it('uploads and streams a file with its original safe name', function () {
     $upload = UploadedFile::fake()->createWithContent('my report.txt', 'hello');
 

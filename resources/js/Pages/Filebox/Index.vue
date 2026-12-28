@@ -9,6 +9,7 @@ const props = defineProps({
     directories: { type: Array, default: () => [] },
     files: { type: Array, default: () => [] },
     actions: { type: Object, required: true },
+    maxUploadSize: { type: String, required: true },
 })
 
 const page = usePage()
@@ -144,5 +145,9 @@ function readableSize(bytes) {
                 </li>
             </ul>
         </section>
+
+        <footer class="border-t pt-4 text-sm text-slate-600">
+            Maximale uploadgrootte: {{ maxUploadSize }} per bestand.
+        </footer>
     </main>
 </template>
